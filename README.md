@@ -1,4 +1,4 @@
-# JobMatch AI 🚀
+# JobMatch AI
 
 AI-powered job search using CrewAI multi-agent system.
 
@@ -68,3 +68,6 @@ cd frontend && npm install && npm run dev
 ## License
 
 MIT
+---
+
+Made with ❤️
