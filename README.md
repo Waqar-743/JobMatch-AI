@@ -1,61 +1,70 @@
-# Job Search Crew 🚀
+# JobMatch AI 🚀
 
-A high-fidelity Job Recruitment Swarm powered by **CrewAI**, **FastAPI**, and **React**.
+AI-powered job search using CrewAI multi-agent system.
 
-## Project Structure
-- `app/`: Modern FastAPI backend
-  - `main.py`: Entry point for the API and WebSockets
-  - `models.py`: SQLAlchemy database models
-  - `services/`: Specialized services (CV Parsing, Crew Integration)
-- `frontend/`: React 19 + TypeScript + Tailwind UI
-- `main.py`: Core CrewAI Agent and Task logic
-- `jobs.db`: Local SQLite database for persistent tracking
+## Architecture
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      JOBMATCH AI                            │
+├─────────────────────────────────────────────────────────────┤
+│  FRONTEND (React + TypeScript + Tailwind)                   │
+│  └─ Upload CV → Search Jobs → View Results → Apply          │
+├─────────────────────────────────────────────────────────────┤
+│  BACKEND (FastAPI + WebSocket)                              │
+│  └─ /api/upload, /api/search, /ws/{session}                 │
+├─────────────────────────────────────────────────────────────┤
+│  AI AGENTS (CrewAI + Groq LLM)                              │
+│  ├─ Agent 1: Job Researcher (SerperDevTool)                 │
+│  ├─ Agent 2: Career Match Analyst                           │
+│  ├─ Agent 3: Cover Letter Writer                            │
+│  └─ Agent 4: CV Optimizer                                   │
+├─────────────────────────────────────────────────────────────┤
+│  DATABASE (SQLite)                                          │
+│  └─ Sessions, Jobs, Applications, Settings                  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Setup
+
+```bash
+# 1. Clone
+git clone https://github.com/Waqar-743/JobMatch-AI.git
+cd JobMatch-AI
+
+# 2. Install
+pip install -r requirements.txt
+
+# 3. Configure (.env)
+GROQ_API_KEY=your_key
+SERPER_API_KEY=your_key
+
+# 4. Run Backend
+python -m uvicorn app.main:app --reload
+
+# 5. Run Frontend
+cd frontend && npm install && npm run dev
+```
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Frontend | React, TypeScript, Tailwind CSS |
+| Backend | FastAPI, SQLAlchemy, WebSocket |
+| AI | CrewAI, Groq (llama-3.3-70b) |
+| Search | SerperDevTool (Google Search) |
+| Database | SQLite |
 
 ## Features
-- **Multi-Agent Search**: Researcher, Strategist, and Writer agents cooperate to find and analyze jobs.
-- **Resume Matching**: Advanced semantic analysis of CV vs Job Description.
-- **CV Extraction**: Support for PDF and DOCX resume parsing.
-- **WebSocket Logs**: Real-time feedback from the agent swarm.
-- **Modern Dashboard**: High-fidelity UI with synergy gauges and cover letter previews.
 
-## Setup Instructions
+- ✅ CV Upload (PDF/DOCX)
+- ✅ AI Job Search
+- ✅ Match Analysis (%)
+- ✅ Cover Letter Generation
+- ✅ Application Tracking
+- ✅ Real-time Progress
 
-1. **Backend**:
-   ```bash
-   pip install -r requirements.txt
-   # Set your API keys in .env
-   python -m app.main
-   ```
+## License
 
-2. **Frontend**:
-   ```bash
-   cd frontend
-   npm install
-   npm run build
-   ```
-
-## Workflow
-1. **Upload**: Drag and drop your CV in the Search Hub.
-2. **Search**: Enter your target role and initialize the swarm.
-3. **Execute**: Watch agents work in real-time via WebSockets.
-4. **Dashboard**: Review personalized matches and generated cover letters.
-
-### 3. Install Dependencies (if not already done)
-```powershell
-pip install -r requirements.txt
-```
-
-### 4. Run the Script
-```powershell
-python main.py
-```
-
-## System Workflow
-1. **Job Researcher**: Searches for recent job postings based on a user query using SerperDevTool.
-2. **Resume Strategist**: Compares search results with the provided resume to find the best match.
-3. **Cover Letter Writer**: Drafts a professional, personalized cover letter for the top job posting.
-
-## Troubleshooting
-- **API Key Errors**: Ensure your keys are correctly pasted in `.env` without quotes or spaces.
-- **Connection Issues**: Check your internet connection. Groq and Serper APIs require an active connection.
-- **Timeout Errors**: The script has a build-in timeout of 120 seconds. For very complex searches, you may need to increase this in `main.py`.
+MIT
