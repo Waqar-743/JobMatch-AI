@@ -12,6 +12,7 @@ from app.config import get_settings
 from app.migrate import upgrade_to_head
 from app.routers import account, applications, auth, matches, resumes, searches
 from app.services.pipeline import fail_interrupted_searches
+from app.services.skills import SKILLS
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -49,6 +50,12 @@ app.include_router(account.router)
 @app.get("/api/health", tags=["meta"])
 def health() -> dict:
     return {"status": "ok", "version": app.version}
+
+
+@app.get("/api/meta/skills", tags=["meta"])
+def skill_aliases() -> dict:
+    """Canonical skills and their aliases, so the UI can highlight them in job ads."""
+    return SKILLS
 
 
 # Serve the built frontend (single-page app) when it exists, e.g. in Docker.

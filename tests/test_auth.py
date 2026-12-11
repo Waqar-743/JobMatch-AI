@@ -24,3 +24,8 @@ def test_update_preferences(auth_client):
     r = auth_client.patch("/api/auth/me", json={"default_location": "Lahore", "remote_only": True, "min_match_score": 60})
     assert r.status_code == 200
     assert r.json()["default_location"] == "Lahore" and r.json()["remote_only"] is True
+
+
+def test_skill_aliases_endpoint(client):
+    data = client.get("/api/meta/skills").json()
+    assert "postgres" in data["PostgreSQL"]
