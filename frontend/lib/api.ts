@@ -106,6 +106,8 @@ export const api = {
     request<Application>('PATCH', `/api/applications/${id}`, data),
   untrack: (id: string) => request<void>('DELETE', `/api/applications/${id}`),
 
+  skillAliases: () => request<Record<string, string[]>>('GET', '/api/meta/skills'),
+
   exportData: () => request<unknown>('GET', '/api/account/export'),
   deleteAccount: (password: string) => request<void>('DELETE', '/api/account', { password }),
 };
