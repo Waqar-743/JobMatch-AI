@@ -43,7 +43,7 @@ async def upload(file: UploadFile = File(...), user: User = Depends(get_current_
     limit = get_settings().max_upload_mb * 1024 * 1024
     content = await file.read(limit + 1)
     if len(content) > limit:
-        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, f"File is larger than {get_settings().max_upload_mb} MB")
+        raise HTTPException(413, f"File is larger than {get_settings().max_upload_mb} MB")
     magic = ALLOWED[ext]
     if magic and not content.startswith(magic):
         raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "File content does not match its extension")
