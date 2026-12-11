@@ -1,6 +1,6 @@
 """Application settings, loaded from environment variables / .env."""
 from functools import lru_cache
-from typing import List
+from typing import List, Optional
 
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,6 +17,12 @@ class Settings(BaseSettings):
 
     # Comma-separated list of allowed frontend origins.
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+
+    # Job sources. Remotive and Arbeitnow need no key and are always on.
+    adzuna_app_id: Optional[str] = None
+    adzuna_app_key: Optional[str] = None
+    adzuna_country: str = "us"  # us, gb, in, ca, au, de, ...
+    jsearch_api_key: Optional[str] = None  # RapidAPI key for JSearch
 
     @field_validator("database_url")
     @classmethod
