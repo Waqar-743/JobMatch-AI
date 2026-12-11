@@ -134,3 +134,40 @@ class CoverLetterOut(ORM):
     version: int
     parent_id: Optional[str]
     created_at: datetime
+
+
+# ---- Applications (tracker board) ----
+ApplicationStatus = Literal["saved", "applied", "interview", "offer", "rejected"]
+
+
+class ApplicationIn(BaseModel):
+    job_id: str
+    match_id: Optional[str] = None
+    status: ApplicationStatus = "saved"
+    notes: Optional[str] = Field(None, max_length=5000)
+
+
+class ApplicationUpdate(BaseModel):
+    status: Optional[ApplicationStatus] = None
+    notes: Optional[str] = Field(None, max_length=5000)
+    follow_up_at: Optional[datetime] = None
+
+
+class ApplicationOut(ORM):
+    id: str
+    status: str
+    notes: Optional[str]
+    applied_at: Optional[datetime]
+    follow_up_at: Optional[datetime]
+    created_at: datetime
+    updated_at: datetime
+    match_id: Optional[str]
+    score: Optional[int] = None
+    job: JobOut
+
+
+class ApplicationStats(BaseModel):
+    total: int
+    by_status: Dict[str, int]
+    response_rate: Optional[int]  # % of applied that reached interview/offer
+    follow_ups_due: int
