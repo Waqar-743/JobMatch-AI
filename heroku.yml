@@ -1,0 +1,4 @@
+# Heroku container deploy: heroku stack:set container && git push heroku <branch>:main
+build:
+  docker:
+    web: Dockerfile
