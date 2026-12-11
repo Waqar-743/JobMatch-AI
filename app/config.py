@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     secret_key: str = "dev-insecure-change-me"
     access_token_days: int = 7
 
+    # Uploads
+    max_upload_mb: int = 5
+
     # LLM: any OpenAI-compatible API. Defaults to Groq.
     llm_api_key: Optional[str] = Field(None, validation_alias=AliasChoices("LLM_API_KEY", "GROQ_API_KEY"))
     llm_base_url: str = "https://api.groq.com/openai/v1"

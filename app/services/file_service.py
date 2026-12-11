@@ -16,7 +16,7 @@ class FileService:
         
         if filename.lower().endswith('.pdf'):
             return FileService._extract_from_pdf(file_content)
-        elif filename.lower().endswith(('.docx', '.doc')):
+        elif filename.lower().endswith('.docx'):
             return FileService._extract_from_docx(file_content)
         elif filename.lower().endswith('.tex'):
             # LaTeX files - extract as plain text
@@ -66,7 +66,14 @@ class FileService:
         """Extract text from DOCX files."""
         try:
             doc = docx.Document(io.BytesIO(content))
-            text = "\n".join([para.text for para in doc.paragraphs if para.text.strip()])
+            lines = [para.text for para in doc.paragraphs if para.text.strip()]
+            # Many CV templates put content in tables.
+            for table in doc.tables:
+                for row in table.rows:
+                    cells = [c.text.strip() for c in row.cells if c.text.strip()]
+                    if cells:
+                        lines.append(" | ".join(dict.fromkeys(cells)))
+            text = "\n".join(lines)
             logger.info(f"Successfully extracted {len(text)} characters from DOCX")
             return text
         except Exception as e:

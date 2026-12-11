@@ -1,6 +1,6 @@
 """Request/response schemas."""
 from datetime import datetime
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -42,3 +42,16 @@ class UserUpdate(BaseModel):
     default_location: Optional[str] = Field(None, max_length=255)
     remote_only: Optional[bool] = None
     min_match_score: Optional[int] = Field(None, ge=0, le=100)
+
+
+# ---- Resumes ----
+class ResumeOut(ORM):
+    id: str
+    filename: str
+    skills: List[str]
+    created_at: datetime
+    characters: int = 0
+
+
+class RoleSuggestionsOut(BaseModel):
+    roles: List[str]
