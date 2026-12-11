@@ -1,6 +1,6 @@
 """Request/response schemas."""
 from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -110,3 +110,27 @@ class SearchSummary(ORM):
 class SearchDetail(SearchSummary):
     events: List[Dict[str, Any]]
     matches: List[MatchOut] = []
+
+
+# ---- AI content ----
+class CoverLetterIn(BaseModel):
+    tone: Literal["professional", "enthusiastic", "concise", "friendly"] = "professional"
+    words: int = Field(300, ge=120, le=500)
+
+
+class RefineIn(BaseModel):
+    instructions: str = Field(min_length=3, max_length=1000)
+
+
+class CoverLetterEdit(BaseModel):
+    content: str = Field(min_length=20, max_length=10000)
+
+
+class CoverLetterOut(ORM):
+    id: str
+    job_id: str
+    content: str
+    tone: Optional[str]
+    version: int
+    parent_id: Optional[str]
+    created_at: datetime
