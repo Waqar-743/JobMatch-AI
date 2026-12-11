@@ -2,7 +2,7 @@
 from functools import lru_cache
 from typing import List, Optional
 
-from pydantic import field_validator
+from pydantic import AliasChoices, Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,13 @@ class Settings(BaseSettings):
 
     # Comma-separated list of allowed frontend origins.
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+
+    # LLM: any OpenAI-compatible API. Defaults to Groq.
+    llm_api_key: Optional[str] = Field(None, validation_alias=AliasChoices("LLM_API_KEY", "GROQ_API_KEY"))
+    llm_base_url: str = "https://api.groq.com/openai/v1"
+    llm_model: str = Field(
+        "llama-3.3-70b-versatile", validation_alias=AliasChoices("LLM_MODEL", "GROQ_MODEL_NAME")
+    )
 
     # Job sources. Remotive and Arbeitnow need no key and are always on.
     adzuna_app_id: Optional[str] = None
