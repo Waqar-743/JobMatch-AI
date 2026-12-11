@@ -2,7 +2,7 @@
 from functools import lru_cache
 from typing import List, Optional
 
-from pydantic import AliasChoices, Field, field_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,10 @@ class Settings(BaseSettings):
 
     # Comma-separated list of allowed frontend origins.
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+
+    # Auth. SECRET_KEY must be a long random string in production.
+    secret_key: str = "dev-insecure-change-me"
+    access_token_days: int = 7
 
     # LLM: any OpenAI-compatible API. Defaults to Groq.
     llm_api_key: Optional[str] = Field(None, validation_alias=AliasChoices("LLM_API_KEY", "GROQ_API_KEY"))
@@ -38,6 +42,12 @@ class Settings(BaseSettings):
         if v.startswith("postgres://"):
             v = "postgresql://" + v[len("postgres://"):]
         return v
+
+    @model_validator(mode="after")
+    def _require_secret_in_prod(self):
+        if self.environment == "production" and self.secret_key == "dev-insecure-change-me":
+            raise ValueError("SECRET_KEY must be set in production")
+        return self
 
     @property
     def cors_origin_list(self) -> List[str]:
