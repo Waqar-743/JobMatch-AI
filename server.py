@@ -1,9 +1,7 @@
-import uvicorn
+"""Run the API locally: python server.py"""
 import os
-import sys
 
-# Ensure the root directory is in the path so app.main can find main.py
-sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import uvicorn
 
 if __name__ == "__main__":
-    uvicorn.run("app.main:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app.main:app", host="0.0.0.0", port=int(os.getenv("PORT", "8000")), reload=True)

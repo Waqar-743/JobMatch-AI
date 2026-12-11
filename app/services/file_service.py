@@ -1,4 +1,4 @@
-import PyPDF2
+from pypdf import PdfReader
 import pdfplumber
 import docx
 import io
@@ -27,7 +27,7 @@ class FileService:
 
     @staticmethod
     def _extract_from_pdf(content: bytes) -> str:
-        """Extract text from PDF using pdfplumber (primary) with PyPDF2 fallback."""
+        """Extract text from PDF using pdfplumber (primary) with pypdf fallback."""
         text = ""
         
         # Try pdfplumber first (better for complex PDFs)
@@ -42,11 +42,11 @@ class FileService:
                 logger.info(f"Successfully extracted {len(text)} characters using pdfplumber")
                 return text.strip()
         except Exception as e:
-            logger.warning(f"pdfplumber failed: {e}, trying PyPDF2...")
+            logger.warning(f"pdfplumber failed: {e}, trying pypdf...")
         
-        # Fallback to PyPDF2
+        # Fallback to pypdf
         try:
-            pdf_reader = PyPDF2.PdfReader(io.BytesIO(content))
+            pdf_reader = PdfReader(io.BytesIO(content))
             text = ""
             for page in pdf_reader.pages:
                 page_text = page.extract_text()
@@ -54,10 +54,10 @@ class FileService:
                     text += page_text + "\n"
             
             if text.strip():
-                logger.info(f"Successfully extracted {len(text)} characters using PyPDF2")
+                logger.info(f"Successfully extracted {len(text)} characters using pypdf")
                 return text.strip()
         except Exception as e:
-            logger.error(f"PyPDF2 also failed: {e}")
+            logger.error(f"pypdf also failed: {e}")
         
         raise ValueError("Could not extract text from PDF. Please try a different file format.")
 

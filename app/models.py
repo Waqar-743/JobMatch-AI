@@ -1,136 +1,162 @@
-from sqlalchemy import Column, Integer, String, Text, Float, DateTime, ForeignKey, JSON
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import relationship
-from datetime import datetime
+"""Database models (v2): user accounts own all data."""
 import uuid
+from datetime import datetime, timezone
+
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    Column,
+    DateTime,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+)
+from sqlalchemy.orm import declarative_base, relationship
 
 Base = declarative_base()
 
-class UserSession(Base):
-    __tablename__ = "user_sessions"
-    
-    session_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    user_email = Column(String, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    status = Column(String) # 'active', 'completed', 'archived', 'failed'
-    
-    resumes = relationship("Resume", back_populates="session")
-    job_searches = relationship("JobSearch", back_populates="session")
-    match_analyses = relationship("MatchAnalysis", back_populates="session")
-    cover_letters = relationship("CoverLetter", back_populates="session")
-    agent_logs = relationship("AgentLog", back_populates="session")
-    job_applications = relationship("JobApplication", back_populates="session")
-    settings = relationship("UserSettings", back_populates="session", uselist=False)
+
+def _uuid() -> str:
+    return str(uuid.uuid4())
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(String(36), primary_key=True, default=_uuid)
+    email = Column(String(255), unique=True, nullable=False, index=True)
+    password_hash = Column(String(255), nullable=False)
+    full_name = Column(String(255), nullable=True)
+    # Preferences
+    default_location = Column(String(255), nullable=True)
+    remote_only = Column(Boolean, default=False, nullable=False)
+    min_match_score = Column(Integer, default=0, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    resumes = relationship("Resume", back_populates="user", cascade="all, delete-orphan")
+    searches = relationship("Search", back_populates="user", cascade="all, delete-orphan")
+    applications = relationship("Application", back_populates="user", cascade="all, delete-orphan")
+    cover_letters = relationship("CoverLetter", back_populates="user", cascade="all, delete-orphan")
+
 
 class Resume(Base):
     __tablename__ = "resumes"
-    
-    cv_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    session_id = Column(String, ForeignKey("user_sessions.session_id"))
-    filename = Column(String)
-    raw_text = Column(Text)
-    optimized_text = Column(Text, nullable=True)
-    parsed_json = Column(JSON, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    
-    session = relationship("UserSession", back_populates="resumes")
 
-class JobSearch(Base):
-    __tablename__ = "job_searches"
-    
-    search_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    session_id = Column(String, ForeignKey("user_sessions.session_id"))
-    query = Column(String)
-    location = Column(String, nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    
-    session = relationship("UserSession", back_populates="job_searches")
-    jobs = relationship("Job", back_populates="search")
+    id = Column(String(36), primary_key=True, default=_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    filename = Column(String(255), nullable=False)
+    text = Column(Text, nullable=False)
+    skills = Column(JSON, default=list, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+    user = relationship("User", back_populates="resumes")
+
 
 class Job(Base):
-    __tablename__ = "jobs"
-    
-    job_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    search_id = Column(String, ForeignKey("job_searches.search_id"))
-    title = Column(String)
-    company = Column(String)
-    location = Column(String, nullable=True)
-    description = Column(Text, nullable=True)
-    url = Column(String, nullable=True)
-    salary = Column(String, nullable=True)
-    type = Column(String, nullable=True) # Full-time, Contract, etc.
-    
-    search = relationship("JobSearch", back_populates="jobs")
-    applications = relationship("JobApplication", back_populates="job")
+    """A real job posting from a job-board API. Shared across users."""
 
-class MatchAnalysis(Base):
-    __tablename__ = "match_analysis"
-    
-    analysis_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    session_id = Column(String, ForeignKey("user_sessions.session_id"))
-    cv_id = Column(String, ForeignKey("resumes.cv_id"))
-    search_id = Column(String, ForeignKey("job_searches.search_id"))
-    job_id = Column(String, ForeignKey("jobs.job_id"))
-    match_score = Column(Integer)
-    strengths = Column(JSON)
-    gaps = Column(JSON)
-    recommendations = Column(JSON)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    
-    session = relationship("UserSession", back_populates="match_analyses")
+    __tablename__ = "jobs"
+
+    id = Column(String(36), primary_key=True, default=_uuid)
+    fingerprint = Column(String(40), unique=True, nullable=False, index=True)
+    source = Column(String(50), nullable=False)
+    url = Column(Text, nullable=False)
+    title = Column(String(500), nullable=False)
+    company = Column(String(255), nullable=False, default="")
+    location = Column(String(255), nullable=True)
+    remote = Column(Boolean, default=False, nullable=False)
+    job_type = Column(String(100), nullable=True)
+    salary = Column(String(100), nullable=True)
+    description = Column(Text, nullable=True)
+    posted_at = Column(String(50), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+
+
+class Search(Base):
+    __tablename__ = "searches"
+
+    id = Column(String(36), primary_key=True, default=_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    resume_id = Column(String(36), ForeignKey("resumes.id", ondelete="SET NULL"), nullable=True)
+    query = Column(String(255), nullable=False)
+    location = Column(String(255), nullable=True)
+    remote_only = Column(Boolean, default=False, nullable=False)
+    status = Column(String(20), default="queued", nullable=False)  # queued|running|completed|failed
+    error = Column(Text, nullable=True)
+    events = Column(JSON, default=list, nullable=False)  # progress log
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    completed_at = Column(DateTime(timezone=True), nullable=True)
+
+    user = relationship("User", back_populates="searches")
+    matches = relationship(
+        "Match", back_populates="search", cascade="all, delete-orphan", order_by="Match.rank"
+    )
+
+
+class Match(Base):
+    """Result of scoring one job against the CV used in a search."""
+
+    __tablename__ = "matches"
+    __table_args__ = (UniqueConstraint("search_id", "job_id"),)
+
+    id = Column(String(36), primary_key=True, default=_uuid)
+    search_id = Column(String(36), ForeignKey("searches.id", ondelete="CASCADE"), nullable=False, index=True)
+    job_id = Column(String(36), ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False)
+    rank = Column(Integer, nullable=False, default=0)
+    score = Column(Integer, nullable=False)
+    breakdown = Column(JSON, nullable=False, default=dict)
+    matched_skills = Column(JSON, nullable=False, default=list)
+    missing_skills = Column(JSON, nullable=False, default=list)
+    evidence = Column(JSON, nullable=False, default=dict)
+    insights = Column(JSON, nullable=True)  # AI narrative, generated on demand
+    cv_suggestions = Column(JSON, nullable=True)
+    interview_prep = Column(JSON, nullable=True)
+
+    search = relationship("Search", back_populates="matches")
+    job = relationship("Job")
+
 
 class CoverLetter(Base):
     __tablename__ = "cover_letters"
-    
-    cover_letter_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    session_id = Column(String, ForeignKey("user_sessions.session_id"))
-    cv_id = Column(String, ForeignKey("resumes.cv_id"))
-    job_id = Column(String, ForeignKey("jobs.job_id"))
-    content = Column(Text)
-    version = Column(Integer, default=1)
-    parent_id = Column(String, ForeignKey("cover_letters.cover_letter_id"), nullable=True)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    
-    session = relationship("UserSession", back_populates="cover_letters")
 
-class AgentLog(Base):
-    __tablename__ = "agent_logs"
-    
-    log_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    session_id = Column(String, ForeignKey("user_sessions.session_id"))
-    agent_name = Column(String)
-    action = Column(String)
-    message = Column(Text)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    
-    session = relationship("UserSession", back_populates="agent_logs")
+    id = Column(String(36), primary_key=True, default=_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    job_id = Column(String(36), ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False)
+    content = Column(Text, nullable=False)
+    tone = Column(String(30), nullable=True)
+    version = Column(Integer, default=1, nullable=False)
+    parent_id = Column(String(36), ForeignKey("cover_letters.id", ondelete="SET NULL"), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
 
-class JobApplication(Base):
-    __tablename__ = "job_applications"
-    
-    application_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    session_id = Column(String, ForeignKey("user_sessions.session_id"))
-    job_id = Column(String, ForeignKey("jobs.job_id"))
-    cover_letter_id = Column(String, ForeignKey("cover_letters.cover_letter_id"), nullable=True)
-    status = Column(String, default="pending")  # pending, applied, interview, rejected, accepted
-    applied_at = Column(DateTime, default=datetime.utcnow)
+    user = relationship("User", back_populates="cover_letters")
+
+
+APPLICATION_STATUSES = ("saved", "applied", "interview", "offer", "rejected")
+
+
+class Application(Base):
+    """A job the user is tracking on their board."""
+
+    __tablename__ = "applications"
+    __table_args__ = (UniqueConstraint("user_id", "job_id"),)
+
+    id = Column(String(36), primary_key=True, default=_uuid)
+    user_id = Column(String(36), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    job_id = Column(String(36), ForeignKey("jobs.id", ondelete="CASCADE"), nullable=False)
+    match_id = Column(String(36), ForeignKey("matches.id", ondelete="SET NULL"), nullable=True)
+    status = Column(String(20), default="saved", nullable=False)
     notes = Column(Text, nullable=True)
-    
-    session = relationship("UserSession", back_populates="job_applications")
-    job = relationship("Job", back_populates="applications")
-    cover_letter = relationship("CoverLetter")
+    applied_at = Column(DateTime(timezone=True), nullable=True)
+    follow_up_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=_now, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=_now, onupdate=_now, nullable=False)
 
-class UserSettings(Base):
-    __tablename__ = "user_settings"
-    
-    settings_id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
-    session_id = Column(String, ForeignKey("user_sessions.session_id"), unique=True)
-    default_location = Column(String, nullable=True)
-    job_alerts_enabled = Column(String, default="true")
-    email_notifications = Column(String, default="true")
-    preferred_job_types = Column(JSON, nullable=True)  # ["Full-time", "Remote", etc.]
-    min_match_score = Column(Integer, default=70)
-    created_at = Column(DateTime, default=datetime.utcnow)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    
-    session = relationship("UserSession", back_populates="settings")
+    user = relationship("User", back_populates="applications")
+    job = relationship("Job")
+    match = relationship("Match")
