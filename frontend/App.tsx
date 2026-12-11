@@ -6,6 +6,7 @@ import { Spinner } from './components/ui';
 import { AuthProvider, useAuth } from './lib/auth';
 import Auth from './pages/Auth';
 import Landing from './pages/Landing';
+import ResultsPage from './pages/ResultsPage';
 import SearchPage from './pages/SearchPage';
 
 const NAV: NavItem[] = [
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="/register" element={<Auth mode="register" />} />
           <Route path="/app" element={<RequireAuth><AppShell nav={NAV} /></RequireAuth>}>
             <Route index element={<SearchPage />} />
+            <Route path="searches/:id" element={<ResultsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
