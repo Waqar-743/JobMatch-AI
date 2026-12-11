@@ -1,6 +1,6 @@
 """Request/response schemas."""
 from datetime import datetime
-from typing import List, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -55,3 +55,58 @@ class ResumeOut(ORM):
 
 class RoleSuggestionsOut(BaseModel):
     roles: List[str]
+
+
+# ---- Searches ----
+class SearchIn(BaseModel):
+    query: str = Field(min_length=2, max_length=200)
+    location: Optional[str] = Field(None, max_length=200)
+    remote_only: bool = False
+    resume_id: Optional[str] = None  # defaults to the latest CV
+
+
+class JobOut(ORM):
+    id: str
+    source: str
+    url: str
+    title: str
+    company: str
+    location: Optional[str]
+    remote: bool
+    job_type: Optional[str]
+    salary: Optional[str]
+    description: Optional[str]
+    posted_at: Optional[str]
+
+
+class MatchOut(ORM):
+    id: str
+    rank: int
+    score: int
+    breakdown: Dict[str, Optional[int]]
+    matched_skills: List[str]
+    missing_skills: List[str]
+    evidence: Dict[str, str]
+    insights: Optional[Dict[str, Any]] = None
+    cv_suggestions: Optional[Dict[str, Any]] = None
+    interview_prep: Optional[Dict[str, Any]] = None
+    job: JobOut
+    application_status: Optional[str] = None
+
+
+class SearchSummary(ORM):
+    id: str
+    query: str
+    location: Optional[str]
+    remote_only: bool
+    status: str
+    error: Optional[str]
+    created_at: datetime
+    completed_at: Optional[datetime]
+    match_count: int = 0
+    best_score: Optional[int] = None
+
+
+class SearchDetail(SearchSummary):
+    events: List[Dict[str, Any]]
+    matches: List[MatchOut] = []

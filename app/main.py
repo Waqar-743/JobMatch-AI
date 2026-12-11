@@ -11,7 +11,8 @@ from fastapi.staticfiles import StaticFiles
 from app.config import get_settings
 from app.db import engine
 from app.models import Base
-from app.routers import auth, resumes
+from app.routers import auth, resumes, searches
+from app.services.pipeline import fail_interrupted_searches
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -21,6 +22,7 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     Base.metadata.create_all(bind=engine)
+    fail_interrupted_searches()
     yield
 
 
@@ -37,6 +39,8 @@ app.add_middleware(
 
 app.include_router(auth.router)
 app.include_router(resumes.router)
+app.include_router(searches.router)
+app.include_router(searches.ws_router)
 
 
 @app.get("/api/health", tags=["meta"])
