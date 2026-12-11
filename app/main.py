@@ -201,114 +201,15 @@ async def search_jobs(
                 "optimized_cv": results.get("optimized_cv", "")
             }
         else:
-            # Create fallback jobs if crew fails
-            logger.warning("Crew returned no results, generating fallback jobs based on query")
-            fallback_jobs = [
-                {
-                    "id": "fallback-1",
-                    "title": f"Senior {query}",
-                    "company": "Tech Innovators Inc.",
-                    "location": "Remote",
-                    "type": "Full-time",
-                    "salary": "$120,000 - $160,000",
-                    "matchScore": 76,
-                    "description": f"We are looking for a talented {query} to join our growing team. You will work on cutting-edge projects and collaborate with brilliant minds.",
-                    "requirements": ["5+ years experience", "Strong problem-solving skills", "Team collaboration"],
-                    "strengths": ["Relevant experience matches job requirements", "Technical skills align well"],
-                    "gaps": ["Consider highlighting leadership experience"]
-                },
-                {
-                    "id": "fallback-2",
-                    "title": f"{query} - Mid Level",
-                    "company": "Digital Solutions Corp",
-                    "location": "New York, NY (Hybrid)",
-                    "type": "Full-time",
-                    "salary": "$90,000 - $120,000",
-                    "matchScore": 68,
-                    "description": f"Join our team as a {query}. Great opportunity for growth and learning in a supportive environment.",
-                    "requirements": ["3+ years experience", "Good communication skills", "Agile methodology"],
-                    "strengths": ["Background aligns with core requirements"],
-                    "gaps": ["Some specific tools may need learning"]
-                },
-                {
-                    "id": "fallback-3",
-                    "title": f"Lead {query}",
-                    "company": "Future Tech Labs",
-                    "location": "San Francisco, CA",
-                    "type": "Full-time",
-                    "salary": "$150,000 - $200,000",
-                    "matchScore": 54,
-                    "description": f"Looking for an experienced {query} to lead our technical initiatives and mentor junior team members.",
-                    "requirements": ["7+ years experience", "Leadership skills", "Architecture experience"],
-                    "strengths": ["Strong technical foundation"],
-                    "gaps": ["Leadership experience could be highlighted more"]
-                }
-            ]
-            
-            # Save fallback jobs to database
-            saved_jobs = []
-            for job_data in fallback_jobs:
-                job = Job(
-                    search_id=job_search.search_id,
-                    title=job_data.get("title"),
-                    company=job_data.get("company"),
-                    location=job_data.get("location"),
-                    description=job_data.get("description"),
-                    salary=job_data.get("salary"),
-                    type=job_data.get("type")
-                )
-                db.add(job)
-                db.commit()
-                db.refresh(job)
-                
-                analysis = MatchAnalysis(
-                    session_id=session_id,
-                    cv_id=resume.cv_id,
-                    search_id=job_search.search_id,
-                    job_id=job.job_id,
-                    match_score=job_data.get("matchScore", 0),
-                    strengths=job_data.get("strengths", []),
-                    gaps=job_data.get("gaps", []),
-                    recommendations=[]
-                )
-                db.add(analysis)
-                
-                saved_jobs.append({
-                    **job_data,
-                    "id": job.job_id
-                })
-            
-            # Generate a basic cover letter
-            cover_letter_content = f"""Dear Hiring Manager,
-
-I am writing to express my strong interest in the {query} position at your company. With my background and skills, I believe I would be a valuable addition to your team.
-
-Throughout my career, I have developed expertise that aligns well with the requirements of this role. I am passionate about delivering high-quality work and continuously improving my skills.
-
-I am excited about the opportunity to contribute to your organization and would welcome the chance to discuss how my experience can benefit your team.
-
-Thank you for considering my application. I look forward to hearing from you.
-
-Best regards"""
-
-            cover_letter = CoverLetter(
-                session_id=session_id,
-                cv_id=resume.cv_id,
-                job_id=None,
-                content=cover_letter_content
-            )
-            db.add(cover_letter)
-            
-            session.status = "completed"
+            session.status = "failed"
             db.commit()
-            
-            return {
-                "status": "completed",
-                "jobs": saved_jobs,
-                "cover_letter": cover_letter_content,
-                "optimized_cv": ""
-            }
-            
+            raise HTTPException(
+                status_code=502,
+                detail="No matching jobs could be found right now. Please try a different query.",
+            )
+
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Crew error: {e}")
         session.status = "failed"
