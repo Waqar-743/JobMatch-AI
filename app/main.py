@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import get_settings
 from app.db import engine
 from app.models import Base
-from app.routers import applications, auth, matches, resumes, searches
+from app.routers import account, applications, auth, matches, resumes, searches
 from app.services.pipeline import fail_interrupted_searches
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -43,6 +43,7 @@ app.include_router(searches.router)
 app.include_router(searches.ws_router)
 app.include_router(matches.router)
 app.include_router(applications.router)
+app.include_router(account.router)
 
 
 @app.get("/api/health", tags=["meta"])

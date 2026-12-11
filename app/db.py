@@ -15,6 +15,14 @@ engine = create_engine(
     connect_args=_connect_args,
     pool_pre_ping=True,
 )
+if settings.is_sqlite:
+    from sqlalchemy import event
+
+    @event.listens_for(engine, "connect")
+    def _enable_sqlite_fks(dbapi_conn, _):  # SQLite ignores ON DELETE CASCADE unless enabled
+        dbapi_conn.execute("PRAGMA foreign_keys=ON")
+
+
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
