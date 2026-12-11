@@ -45,3 +45,8 @@ def test_score_is_deterministic():
 def test_tfidf_cosine_bounds():
     assert tfidf_cosine("python fastapi", "python fastapi") > 0.99
     assert tfidf_cosine("python", "nursing") == 0.0
+
+
+def test_github_actions_does_not_imply_git():
+    skills = extract_skills("CI/CD with GitHub Actions")
+    assert "GitHub Actions" in skills and "Git" not in skills

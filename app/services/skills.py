@@ -147,7 +147,7 @@ SKILLS: Dict[str, List[str]] = {
     "GitHub Actions": ["github actions"],
     "Jenkins": ["jenkins"],
     "GitLab CI": ["gitlab ci", "gitlab"],
-    "Git": ["git", "github", "version control"],
+    "Git": ["git", "version control"],
     "Linux": ["linux", "unix"],
     "Nginx": ["nginx"],
     "Serverless": ["serverless"],
