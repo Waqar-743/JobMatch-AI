@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { UserSettings } from '../types';
+import { apiUrl } from '../lib/api';
 
 interface SettingsProps {
   sessionId: string;
@@ -30,7 +31,7 @@ const Settings: React.FC<SettingsProps> = ({ sessionId }) => {
     }
     
     try {
-      const res = await fetch(`http://localhost:8000/api/settings/${sessionId}`);
+      const res = await fetch(apiUrl(`/api/settings/${sessionId}`));
       const data = await res.json();
       setSettings(data);
     } catch (e) {
@@ -57,7 +58,7 @@ const Settings: React.FC<SettingsProps> = ({ sessionId }) => {
       formData.append('preferred_job_types', settings.preferred_job_types.join(','));
       formData.append('min_match_score', settings.min_match_score.toString());
       
-      const res = await fetch(`http://localhost:8000/api/settings/${sessionId}`, {
+      const res = await fetch(apiUrl(`/api/settings/${sessionId}`), {
         method: 'POST',
         body: formData
       });

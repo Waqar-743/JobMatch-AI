@@ -7,6 +7,7 @@ import JobDetailModal from './components/JobDetailModal';
 import History from './components/History';
 import Settings from './components/Settings';
 import { AppView, Job } from './types';
+import { apiUrl } from './lib/api';
 
 const MOCK_JOBS: Job[] = [
   {
@@ -68,7 +69,7 @@ const App: React.FC = () => {
       if (file) {
         const formData = new FormData();
         formData.append('file', file);
-        const uploadRes = await fetch('http://localhost:8000/api/cv/upload', {
+        const uploadRes = await fetch(apiUrl('/api/cv/upload'), {
           method: 'POST',
           body: formData
         });
@@ -86,7 +87,7 @@ const App: React.FC = () => {
       searchFormData.append('query', query);
       searchFormData.append('session_id', currentSessionId);
 
-      const response = await fetch('http://localhost:8000/api/search/jobs', {
+      const response = await fetch(apiUrl('/api/search/jobs'), {
         method: 'POST',
         body: searchFormData
       });

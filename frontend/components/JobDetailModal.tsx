@@ -1,5 +1,6 @@
 import React from 'react';
 import { Job } from '../types';
+import { apiUrl } from '../lib/api';
 
 interface JobDetailModalProps {
   job: Job;
@@ -22,7 +23,7 @@ const JobDetailModal: React.FC<JobDetailModalProps> = ({ job, sessionId, onClose
       formData.append('session_id', sessionId);
       formData.append('job_id', job.id);
 
-      const res = await fetch('http://localhost:8000/api/generate/cover-letter', {
+      const res = await fetch(apiUrl('/api/generate/cover-letter'), {
         method: 'POST',
         body: formData
       });
@@ -48,7 +49,7 @@ const JobDetailModal: React.FC<JobDetailModalProps> = ({ job, sessionId, onClose
         formData.append('notes', 'Applied with custom cover letter');
       }
 
-      const res = await fetch('http://localhost:8000/api/jobs/apply', {
+      const res = await fetch(apiUrl('/api/jobs/apply'), {
         method: 'POST',
         body: formData
       });

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { JobApplication } from '../types';
+import { apiUrl } from '../lib/api';
 
 interface HistoryProps {
   sessionId: string;
@@ -30,7 +31,7 @@ const History: React.FC<HistoryProps> = ({ sessionId }) => {
     }
     
     try {
-      const res = await fetch(`http://localhost:8000/api/applications/${sessionId}`);
+      const res = await fetch(apiUrl(`/api/applications/${sessionId}`));
       const data = await res.json();
       setApplications(data.applications || []);
     } catch (e) {
@@ -46,7 +47,7 @@ const History: React.FC<HistoryProps> = ({ sessionId }) => {
       const formData = new FormData();
       formData.append('status', newStatus);
       
-      const res = await fetch(`http://localhost:8000/api/applications/${applicationId}/status`, {
+      const res = await fetch(apiUrl(`/api/applications/${applicationId}/status`), {
         method: 'PUT',
         body: formData
       });

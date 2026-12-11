@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Job } from '../types';
+import { apiUrl } from '../lib/api';
 
 interface DashboardProps {
   jobs: Job[];
@@ -95,7 +96,7 @@ const Dashboard: React.FC<DashboardProps> = ({
       formData.append('session_id', sessionId);
       formData.append('job_id', job.id);
 
-      const res = await fetch('http://localhost:8000/api/jobs/apply', {
+      const res = await fetch(apiUrl('/api/jobs/apply'), {
         method: 'POST',
         body: formData
       });
@@ -566,7 +567,7 @@ const Dashboard: React.FC<DashboardProps> = ({
                         const formData = new FormData();
                         formData.append('session_id', sessionId);
                         formData.append('job_id', activeJob.id);
-                        const res = await fetch('http://localhost:8000/api/jobs/apply', {
+                        const res = await fetch(apiUrl('/api/jobs/apply'), {
                           method: 'POST',
                           body: formData
                         });

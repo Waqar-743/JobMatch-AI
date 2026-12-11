@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { LogEntry } from '../types';
+import { wsUrl } from '../lib/api';
 
 interface ExecutionProgressProps {
   sessionId: string;
@@ -13,7 +14,7 @@ const ExecutionProgress: React.FC<ExecutionProgressProps> = ({ sessionId, onComp
   useEffect(() => {
     if (!sessionId) return;
 
-    const ws = new WebSocket(`ws://localhost:8000/ws/${sessionId}`);
+    const ws = new WebSocket(wsUrl(`/ws/${sessionId}`));
 
     ws.onopen = () => {
       console.log('Connected to progress stream');
