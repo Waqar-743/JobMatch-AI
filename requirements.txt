@@ -13,3 +13,4 @@ websockets
 langchain-groq
 requests
 psycopg2-binary
+pydantic-settings

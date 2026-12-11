@@ -10,12 +10,12 @@ from fastapi import FastAPI, UploadFile, File, Form, HTTPException, WebSocket, D
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
 from dotenv import load_dotenv
 
 from app.models import Base, UserSession, Resume, JobSearch, Job, MatchAnalysis, CoverLetter, AgentLog, JobApplication, UserSettings
 from app.services.file_service import FileService
+from app.config import get_settings
+from app.db import engine, SessionLocal, get_db
 
 # Load env
 load_dotenv()
@@ -24,29 +24,18 @@ load_dotenv()
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# DB Setup
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./jobs_v2.db")
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
+settings = get_settings()
 Base.metadata.create_all(bind=engine)
 
-app = FastAPI(title="JobSearchCrew API")
+app = FastAPI(title=settings.app_name)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origin_list,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Dependency
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 # Connection Manager for WebSockets
 class ConnectionManager:

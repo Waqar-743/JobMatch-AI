@@ -1,0 +1,40 @@
+"""Application settings, loaded from environment variables / .env."""
+from functools import lru_cache
+from typing import List
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    app_name: str = "JobMatch AI"
+    environment: str = "development"  # development | production | test
+
+    # Database: SQLite for local dev, Postgres (e.g. Neon) in production.
+    database_url: str = "sqlite:///./jobmatch.db"
+
+    # Comma-separated list of allowed frontend origins.
+    cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_db_url(cls, v: str) -> str:
+        # Heroku/Render style URLs use the legacy "postgres://" scheme.
+        if v.startswith("postgres://"):
+            v = "postgresql://" + v[len("postgres://"):]
+        return v
+
+    @property
+    def cors_origin_list(self) -> List[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.database_url.startswith("sqlite")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
