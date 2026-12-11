@@ -73,7 +73,7 @@ async def run_job_search_crew(job_query, resume_text, session_id=None, websocket
         
         serper_api_key = os.getenv("SERPER_API_KEY")
         if not serper_api_key:
-            serper_api_key = "3e5320527f7e5287c6d38b352452deaa6b042a59"
+            raise ValueError("SERPER_API_KEY environment variable is required")
         
         search_tool = SerperDevTool(api_key=serper_api_key)
 
