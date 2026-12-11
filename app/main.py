@@ -9,8 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
-from app.db import engine
-from app.models import Base
+from app.migrate import upgrade_to_head
 from app.routers import account, applications, auth, matches, resumes, searches
 from app.services.pipeline import fail_interrupted_searches
 
@@ -21,7 +20,8 @@ settings = get_settings()
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    Base.metadata.create_all(bind=engine)
+    if settings.environment != "test":  # tests build their own schema
+        upgrade_to_head()
     fail_interrupted_searches()
     yield
 
