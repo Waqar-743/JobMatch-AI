@@ -1,79 +1,55 @@
-/* Custom styles */
-body {
-  margin: 0;
-  padding: 0;
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/instrument-sans";
+
+/* Design tokens: a highlighter on a job ad. */
+@theme {
+  --color-paper: #f3f5f0;
+  --color-ink: #1b2b26;
+  --color-ink-soft: #4a5a54;
+  --color-pine: #1f5c4a;
+  --color-pine-dark: #164536;
+  --color-pine-tint: #e3ede7;
+  --color-highlight: #f2e94e;
+  --color-redline: #c8423b;
+  --color-mist: #dce3dc;
+  --color-white: #ffffff;
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
-/* Animation utilities */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-@keyframes slideInFromRight {
-  from { transform: translateX(100%); }
-  to { transform: translateX(0); }
-}
-
-@keyframes slideInFromBottom {
-  from { 
-    opacity: 0;
-    transform: translateY(10px);
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-size: 16px;
+    line-height: 1.55;
   }
-  to { 
-    opacity: 1;
-    transform: translateY(0);
-  }
+  h1, h2, h3 { @apply font-display text-ink; letter-spacing: -0.02em; line-height: 1.15; }
+  :focus-visible { outline: 2px solid var(--color-pine); outline-offset: 2px; border-radius: 4px; }
 }
 
-.animate-in {
-  animation-fill-mode: both;
-  animation-duration: 0.3s;
+/* Matched keywords: a highlighter stroke, slightly uneven like a real marker. */
+.hl {
+  background: linear-gradient(104deg, transparent 0.4em, var(--color-highlight) 0.5em, var(--color-highlight) 95%, transparent 100%);
+  background-size: 100% 70%;
+  background-position: 0 70%;
+  background-repeat: no-repeat;
+  padding: 0 0.15em;
+  border-radius: 2px;
 }
 
-.fade-in {
-  animation-name: fadeIn;
+/* Missing keywords: an editor's red underline. */
+.redline {
+  text-decoration: underline wavy var(--color-redline);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
 }
 
-.slide-in-from-right {
-  animation-name: slideInFromRight;
-}
+@keyframes sweep { from { background-size: 0% 70%; } to { background-size: 100% 70%; } }
+.hl-sweep { animation: sweep 600ms ease-out both; }
 
-.slide-in-from-bottom-2 {
-  animation-name: slideInFromBottom;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* Focus states */
-input:focus, textarea:focus, button:focus {
-  outline: none;
-}
-
-/* Prose styles for job descriptions */
-.prose ul {
-  list-style: none;
-  padding-left: 0;
-}
-
-.prose li {
-  margin-bottom: 0.5rem;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
