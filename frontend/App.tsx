@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router';
-import { Search } from 'lucide-react';
+import { KanbanSquare, Search } from 'lucide-react';
 import AppShell, { type NavItem } from './components/AppShell';
 import { Spinner } from './components/ui';
 import { AuthProvider, useAuth } from './lib/auth';
@@ -8,9 +8,11 @@ import Auth from './pages/Auth';
 import Landing from './pages/Landing';
 import ResultsPage from './pages/ResultsPage';
 import SearchPage from './pages/SearchPage';
+import TrackerPage from './pages/TrackerPage';
 
 const NAV: NavItem[] = [
   { to: '/app', label: 'Search', icon: Search, end: true },
+  { to: '/app/tracker', label: 'Tracker', icon: KanbanSquare },
 ];
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -32,6 +34,7 @@ export default function App() {
           <Route path="/app" element={<RequireAuth><AppShell nav={NAV} /></RequireAuth>}>
             <Route index element={<SearchPage />} />
             <Route path="searches/:id" element={<ResultsPage />} />
+            <Route path="tracker" element={<TrackerPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
