@@ -9,6 +9,7 @@ from app.db import SessionLocal, get_db
 from app.deps import get_current_user
 from app.models import Application, Match, Resume, Search, User
 from app.schemas import MatchOut, SearchDetail, SearchIn, SearchSummary
+from app.ratelimit import search_limit
 from app.security import decode_access_token
 from app.services import pipeline, progress
 
@@ -42,7 +43,7 @@ def application_statuses(db: Session, user: User) -> Dict[str, str]:
     return dict(db.query(Application.job_id, Application.status).filter(Application.user_id == user.id).all())
 
 
-@router.post("", response_model=SearchSummary, status_code=status.HTTP_202_ACCEPTED)
+@router.post("", response_model=SearchSummary, status_code=status.HTTP_202_ACCEPTED, dependencies=[Depends(search_limit)])
 def create_search(
     body: SearchIn,
     background: BackgroundTasks,

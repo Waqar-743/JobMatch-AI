@@ -9,6 +9,7 @@ from app.db import get_db
 from app.deps import get_current_user
 from app.models import Resume, User
 from app.schemas import ResumeOut, RoleSuggestionsOut
+from app.ratelimit import ai_limit, upload_limit
 from app.services import ai
 from app.services.file_service import FileService
 from app.services.llm import LLMUnavailable
@@ -32,7 +33,7 @@ def get_owned_resume(db: Session, user: User, resume_id: str) -> Resume:
     return r
 
 
-@router.post("", response_model=ResumeOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=ResumeOut, status_code=status.HTTP_201_CREATED, dependencies=[Depends(upload_limit)])
 async def upload(file: UploadFile = File(...), user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     filename = os.path.basename(file.filename or "cv")
     ext = os.path.splitext(filename)[1].lower()
@@ -76,7 +77,7 @@ def delete_resume(resume_id: str, user: User = Depends(get_current_user), db: Se
     db.commit()
 
 
-@router.post("/{resume_id}/suggest-roles", response_model=RoleSuggestionsOut)
+@router.post("/{resume_id}/suggest-roles", response_model=RoleSuggestionsOut, dependencies=[Depends(ai_limit)])
 async def suggest_roles(resume_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     resume = get_owned_resume(db, user, resume_id)
     try:

@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.deps import get_current_user
 from app.models import CoverLetter, Match, Resume, Search, User
+from app.ratelimit import ai_limit
 from app.routers.searches import application_statuses, match_out
 from app.schemas import CoverLetterEdit, CoverLetterIn, CoverLetterOut, MatchOut, RefineIn
 from app.services import ai
@@ -47,7 +48,7 @@ def get_match(match_id: str, user: User = Depends(get_current_user), db: Session
     return match_out(_owned_match(db, user, match_id), application_statuses(db, user))
 
 
-@router.post("/matches/{match_id}/insights", response_model=MatchOut)
+@router.post("/matches/{match_id}/insights", response_model=MatchOut, dependencies=[Depends(ai_limit)])
 async def insights(match_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     m = _owned_match(db, user, match_id)
     if not m.insights:
@@ -60,7 +61,7 @@ async def insights(match_id: str, user: User = Depends(get_current_user), db: Se
     return match_out(m, application_statuses(db, user))
 
 
-@router.post("/matches/{match_id}/cv-suggestions", response_model=MatchOut)
+@router.post("/matches/{match_id}/cv-suggestions", response_model=MatchOut, dependencies=[Depends(ai_limit)])
 async def cv_suggestions(match_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     m = _owned_match(db, user, match_id)
     if not m.cv_suggestions:
@@ -72,7 +73,7 @@ async def cv_suggestions(match_id: str, user: User = Depends(get_current_user), 
     return match_out(m, application_statuses(db, user))
 
 
-@router.post("/matches/{match_id}/interview-prep", response_model=MatchOut)
+@router.post("/matches/{match_id}/interview-prep", response_model=MatchOut, dependencies=[Depends(ai_limit)])
 async def interview_prep(match_id: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     m = _owned_match(db, user, match_id)
     if not m.interview_prep:
@@ -82,7 +83,7 @@ async def interview_prep(match_id: str, user: User = Depends(get_current_user), 
     return match_out(m, application_statuses(db, user))
 
 
-@router.post("/matches/{match_id}/cover-letters", response_model=CoverLetterOut, status_code=status.HTTP_201_CREATED)
+@router.post("/matches/{match_id}/cover-letters", response_model=CoverLetterOut, status_code=status.HTTP_201_CREATED, dependencies=[Depends(ai_limit)])
 async def create_cover_letter(
     match_id: str, body: CoverLetterIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
@@ -107,7 +108,7 @@ def list_cover_letters(job_id: str, user: User = Depends(get_current_user), db: 
     )
 
 
-@router.post("/cover-letters/{letter_id}/refine", response_model=CoverLetterOut, status_code=status.HTTP_201_CREATED)
+@router.post("/cover-letters/{letter_id}/refine", response_model=CoverLetterOut, status_code=status.HTTP_201_CREATED, dependencies=[Depends(ai_limit)])
 async def refine(letter_id: str, body: RefineIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     cl = _owned_letter(db, user, letter_id)
     content = await _ai(ai.refine_cover_letter(cl.content, body.instructions))
