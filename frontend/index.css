@@ -32,12 +32,15 @@
 
 /* Matched keywords: a highlighter stroke, slightly uneven like a real marker. */
 .hl {
-  background: linear-gradient(104deg, transparent 0.4em, var(--color-highlight) 0.5em, var(--color-highlight) 95%, transparent 100%);
-  background-size: 100% 70%;
-  background-position: 0 70%;
+  background: linear-gradient(100deg, transparent 0.08em, var(--color-highlight) 0.15em, var(--color-highlight) calc(100% - 0.15em), transparent calc(100% - 0.08em));
+  background-size: 100% 72%;
+  background-position: 0 75%;
   background-repeat: no-repeat;
-  padding: 0 0.15em;
+  padding: 0 0.12em;
+  margin: 0 -0.08em;
   border-radius: 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 /* Missing keywords: an editor's red underline. */
@@ -47,7 +50,7 @@
   text-underline-offset: 3px;
 }
 
-@keyframes sweep { from { background-size: 0% 70%; } to { background-size: 100% 70%; } }
+@keyframes sweep { from { background-size: 0% 72%; } to { background-size: 100% 72%; } }
 .hl-sweep { animation: sweep 600ms ease-out both; }
 
 @media (prefers-reduced-motion: reduce) {

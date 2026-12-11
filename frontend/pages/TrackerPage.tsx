@@ -119,7 +119,7 @@ export default function TrackerPage() {
       )}
       <div className="mt-2"><ErrorNote>{error}</ErrorNote></div>
 
-      <div className="mt-6 grid gap-4 md:grid-flow-col md:auto-cols-[minmax(230px,1fr)] md:overflow-x-auto md:pb-4">
+      <div className="mt-6 grid gap-4 md:grid-flow-col md:auto-cols-[minmax(190px,1fr)] md:overflow-x-auto md:pb-4">
         {COLUMNS.map((col) => {
           const items = apps?.filter((a) => a.status === col) ?? [];
           return (
